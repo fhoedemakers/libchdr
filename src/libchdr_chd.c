@@ -1179,7 +1179,10 @@ CHD_EXPORT void chd_close(chd_file *chd)
 	if (chd->header.version < 5)
 	{
 		if (chd->codecintf[0] != NULL && chd->codecintf[0]->free != NULL)
-			chd->codecintf[0]->free(&chd->codec_data.zlib);
+			/* Pico build (libchdr_alloc.h): outer parens break the macro
+			 * `free(` pattern so this struct-method dispatch isn't
+			 * accidentally redirected to chdr_libchdr_free. */
+			(chd->codecintf[0]->free)(&chd->codec_data.zlib);
 	}
 	else
 	{
@@ -1248,7 +1251,8 @@ CHD_EXPORT void chd_close(chd_file *chd)
 
 			if (codec)
 			{
-				chd->codecintf[i]->free(codec);
+				/* (parens) Pico build — see note above. */
+				(chd->codecintf[i]->free)(codec);
 			}
 		}
 
